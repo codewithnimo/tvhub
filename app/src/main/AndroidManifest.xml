@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <!-- Only permission: talk to Home Assistant. Listing TV inputs and launching apps need none. -->
+  <uses-permission android:name="android.permission.INTERNET" />
+
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+  <uses-feature android:name="android.software.leanback" android:required="false" />
+
+  <!-- Apps TV Hub launches (only matters on Android 11+, harmless on Fire OS 7). -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+    </intent>
+  </queries>
+
+  <application
+    android:allowBackup="false"
+    android:banner="@drawable/banner"
+    android:icon="@drawable/banner"
+    android:label="${appLabel}"
+    android:networkSecurityConfig="@xml/network_security_config"
+    android:theme="@style/Theme.TvHub">
+
+    <activity
+      android:name=".MainActivity"
+      android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize"
+      android:exported="true"
+      android:launchMode="singleTask">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+        <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+      </intent-filter>
+    </activity>
+
+    <!-- Fallback only: shows an HDMI input full screen if Fire OS's own player can't be opened. -->
+    <activity
+      android:name=".InputActivity"
+      android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize"
+      android:exported="false" />
+    <!-- One camera full screen (RTSP, fallback HLS via Home Assistant). -->
+    <activity
+      android:name=".CameraActivity"
+      android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize"
+      android:exported="false" />
+    <!-- Home screen behaviour (boot, wake, Home). Inactive until enabled via the secure setting
+         enabled_accessibility_services; removed with the app. -->
+    <service
+      android:name=".HubService"
+      android:exported="true"
+      android:label="TV Hub"
+      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data android:name="android.accessibilityservice" android:resource="@xml/hub_service" />
+    </service>
+
+    <!-- Network video: DLNA browser and player. -->
+    <activity
+      android:name=".BrowserActivity"
+      android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize"
+      android:exported="false" />
+    <activity
+      android:name=".VideoActivity"
+      android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize"
+      android:exported="false" />
+  </application>
+</manifest>

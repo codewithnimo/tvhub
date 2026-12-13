@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 TV banner: dark tile with a light-blue house mark. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item>
+    <shape android:shape="rectangle">
+      <size android:width="320dp" android:height="180dp" />
+      <solid android:color="#FF151A21" />
+    </shape>
+  </item>
+  <item android:width="96dp" android:height="96dp" android:gravity="center">
+    <vector android:width="96dp" android:height="96dp" android:viewportWidth="24" android:viewportHeight="24">
+      <path android:strokeColor="#FF7DD3FC" android:strokeWidth="1.6" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M3,11L12,4L21,11M5,10V20H19V10" />
+    </vector>
+  </item>
+</layer-list>

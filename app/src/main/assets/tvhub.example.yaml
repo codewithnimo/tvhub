@@ -1,0 +1,140 @@
+# TV Hub configuration (example)
+#
+# Put your version in Home Assistant's config/www folder as tvhub.yaml (TV Hub reads it from
+# http://<home-assistant>:8123/local/tvhub.yaml), or paste it on the TV's setup page.
+# Files in www are readable by anyone on your network: put no passwords in here. The HA token and
+# camera stream URLs are entered on the setup page and stay on the TV.
+#
+# Every entity is optional: leave a line out and TV Hub shows "–" or hides that part. Whole
+# sections can go: no energy = no roof spot and flows, no solar_power = no panels, no battery_level
+# = no home battery, no car and wallbox = no carport, no heating = no boiler, no meter = no fuse box
+# spot, no weather = no weather in the top bar.
+# Find entity ids in Home Assistant under Settings → Devices & services → Entities.
+
+launcher:
+  # Apps in the bottom row, in order. Package names: `adb shell pm list packages`.
+  apps:
+    - { package: com.netflix.ninja, label: Netflix }
+    - { package: com.amazon.firetv.youtube, label: YouTube }
+  # HDMI devices. cec_name = the name the device announces over HDMI-CEC; hdmi = port 1 to 4,
+  # used when the device isn't announced. icon: streaming_box, gamepad, receiver or hdmi.
+  # wake (optional): HA media player + remote of a device that can switch the TV to itself.
+  inputs:
+    - { cec_name: Game console, label: Game console, icon: gamepad, hdmi: 2 }
+
+energy:
+  solar_power: sensor.solar_power            # W or kW
+  solar_today: sensor.solar_energy_today     # kWh
+  battery_level: sensor.home_battery_level   # %
+  battery_power: sensor.home_battery_power   # W, + = discharging
+  house_power: sensor.house_consumption      # W
+  grid_power: sensor.grid_power              # W, + = buying, - = selling
+  battery_status: sensor.home_battery_status
+  battery_today_in: sensor.home_battery_charged_today
+  battery_today_out: sensor.home_battery_discharged_today
+  self_sufficiency: sensor.self_sufficiency  # %
+  inverter_status: sensor.inverter_status
+  pv_strings:
+    - { voltage: sensor.pv_1_voltage, current: sensor.pv_1_current }
+  prices: { buy: 0.30, sell: 0.08 }          # per kWh, shown with €
+
+# The fuse box page: smart meter readings and daily use.
+meter:
+  reading_in: sensor.meter_energy_import     # kWh, meter reading
+  reading_out: sensor.meter_energy_export
+  today: sensor.electricity_today            # kWh bought today (a daily Utility Meter helper)
+  yesterday: sensor.electricity_yesterday
+  month: sensor.electricity_month            # monthly Utility Meter; its last_period = last month
+  phases: [sensor.meter_power_l1, sensor.meter_power_l2, sensor.meter_power_l3]  # W, + = buying
+  # phases_buying: negative                  # if your meter reports buying as negative
+  power_factor: sensor.meter_power_factor
+  frequency: sensor.meter_frequency
+  # Daily bars: the import/export sensors your Energy dashboard uses (state_class total_increasing).
+  statistics_in: sensor.meter_energy_import
+  statistics_out: sensor.meter_energy_export
+
+wallbox:
+  power: sensor.wallbox_power                # W
+  state: sensor.wallbox_state                # text state (charging, plugged, available, error ...),
+                                             # a plugged-in binary_sensor, or Heidelberg/Amperfied code 2..11
+  state_text: sensor.wallbox_state_text
+  current: number.wallbox_max_current        # A
+  session: sensor.wallbox_session_energy     # Wh
+  total: sensor.wallbox_total_energy         # kWh
+  evcc_url: http://192.168.1.10:7070         # optional: evcc tells which car is plugged in
+
+car:
+  name: My EV
+  short_name: EV
+  evcc_vehicle: my_ev                        # vehicle name in evcc.yaml (optional)
+  shape: crossover                           # drawing: crossover or hatchback
+  # color: "#2B3540"                         # body color (optional)
+  battery_kwh: 64                            # estimates time to target when the car can't
+  battery: sensor.my_ev_battery_level        # % of the drive battery (not the 12 V battery)
+  range: sensor.my_ev_range
+  ac_limit: number.my_ev_ac_charging_limit
+  charge_minutes: sensor.my_ev_charge_time_remaining
+  plugged: binary_sensor.my_ev_plugged_in
+  charging: binary_sensor.my_ev_charging
+  lock: lock.my_ev_doors
+  # More roles: dc_limit, charge_power, climate_switch, climate, set_temperature, defrost,
+  # wheel_heat, departure_on, departure_time, departure_days, departure_temperature, today,
+  # consumption, odometer, health, location, updated, refresh; and lists doors, windows, tyres, warnings.
+
+# A second car without HA integration, recognised through evcc when it's on the wallbox.
+# second_car: { name: City car, evcc_vehicle: city_car, shape: hatchback }   # shape, color as for car
+
+weather:
+  inside_temperature: sensor.living_room_temperature
+  forecast: weather.forecast_home
+  sun: sun.sun                               # night mode after sunset
+
+heating:
+  boiler: sensor.boiler_temperature
+  hot_water: sensor.hot_water_temperature
+  burner: binary_sensor.burner_active
+  outside: sensor.outside_temperature
+  supply: [sensor.supply_temperature]
+  circuits: [climate.heating_circuit]
+
+bins: sensor.waste_collection                # Waste Collection Schedule sensor
+
+# Home Connect style appliances: key = entity prefix (sensor.<key>_operation_state, ...).
+# washing_machine and dryer show in the cellar, oven and dishwasher in the room with key "kitchen".
+appliances:
+  - { title: Washing machine, key: washing_machine, finish: sensor.washing_machine_program_finish_time }
+  - { title: Dishwasher, key: dishwasher, finish: sensor.dishwasher_remaining_program_time }
+
+# Up to three show in the house: slot 1 over the carport, 2 and 3 at the top right (default: in order).
+cameras:
+  - { title: Driveway, entity: camera.driveway }
+  - { title: Garden, entity: camera.garden, slot: 3 }
+
+house:
+  # Leave out "rooms:" and TV Hub builds the rooms from Home Assistant's floors and areas: floor
+  # level below 0 = cellar, 0 = ground, 1 = top, 2 and up = attic. Each area with lights or shutters
+  # becomes a room; areas named like a staircase become the stairwell; hallway first, kitchen last.
+  # skip_areas: [garage]                      # areas to leave out then
+  #
+  # Or list the rooms yourself. Floors: attic, top, ground, cellar. Lights and shutters come from
+  # the HA areas. Rooms share their floor's width in this order; size: 2 makes a room twice as wide.
+  # A room with to_floor (the stairwell) takes the column on the left over several floors.
+  # The fuse box hangs in the first ground-floor room; key "kitchen" gets the oven and dishwasher.
+  # x: [left, right] fixes a room's place instead (the house spans 330..870, stairs 330..390).
+  rooms:
+    - { key: stairs, title: Stairs, floor: top, to_floor: cellar, areas: [stairwell] }
+    - { key: bedroom, title: Bedroom, floor: top, areas: [bedroom], temperature: sensor.bedroom_temperature,
+        climate: climate.bedroom, windows: [binary_sensor.bedroom_window] }
+    - { key: office, title: Office, floor: top, areas: [office] }
+    - { key: bath, title: Bathroom, floor: top, areas: [bathroom] }
+    - { key: hall, title: Hall, floor: ground, areas: [hallway], windows: [binary_sensor.front_door] }
+    - { key: living, title: Living room, floor: ground, size: 2, areas: [living_room] }
+    - { key: kitchen, title: Kitchen, floor: ground, areas: [kitchen] }
+    - { key: den, title: Den, floor: cellar, areas: [den] }
+  # Lights or shutters in these areas that shouldn't show on the TV.
+  hide: []
+
+# Optional: DLNA media servers for the video browser (device description URLs), for networks
+# where discovery (SSDP) finds nothing.
+# media_servers:
+#   - http://192.168.1.20:9000/DeviceDescription.xml

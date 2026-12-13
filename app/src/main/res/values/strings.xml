@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hub_service_description">TV Hub: opens TV Hub after boot, wake-up and the Home button. Only notices which app is in front; reads no screen content.</string>
+</resources>

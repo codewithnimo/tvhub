@@ -1,0 +1,20 @@
+# Build output
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+
+# Local settings and secrets: HA token, release key, camera stream URLs
+local.properties
+*.jks
+*.keystore
+
+# Your own config (keep it on the TV or in Home Assistant, not in the repo)
+tvhub.yaml
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+captures/

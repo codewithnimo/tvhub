@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain http is allowed: Home Assistant, evcc and DLNA media servers usually run without TLS on
+     the home network, and their addresses are only known from the TV's setup page and tvhub.yaml.
+     Android can't limit cleartext to private addresses, so it is allowed in general; TV Hub only
+     connects to the hosts you configure. -->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
