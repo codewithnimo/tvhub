@@ -20,8 +20,8 @@ android {
     applicationId = "home.tvhub"
     minSdk = 28 // Fire OS 7.7 = Android 9 / API 28
     targetSdk = 36
-    versionCode = 28
-    versionName = "0.28"
+    versionCode = 29
+    versionName = "0.29"
 
     buildConfigField("String", "HA_URL", "\"${localProp("ha.url")}\"")
     buildConfigField("boolean", "WEATHER_DEMO", "false")

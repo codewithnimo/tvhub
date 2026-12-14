@@ -48,12 +48,14 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import home.tvhub.ha.Cfg
 import home.tvhub.ha.CarStatus
+import home.tvhub.ha.EnergyDetail
 import home.tvhub.ha.HaViews
 import home.tvhub.ha.House
 import home.tvhub.ha.Meter
 import home.tvhub.ha.MeterDay
 import home.tvhub.ha.RoomItem
 import home.tvhub.ha.RoomState
+import home.tvhub.ha.SolarView
 import org.json.JSONObject
 import java.util.Calendar
 import java.util.Locale
@@ -305,7 +307,7 @@ private fun CarSide(soc: Double?, charging: Boolean, plugged: Boolean, reduceMot
 fun EnergyPage(ha: HaUi, reduceMotion: Boolean, onBack: () -> Unit) {
   val s = ha.solar
   val e = ha.energy
-  PageFrame("Energy", listOfNotNull(e.selfPct?.let { "%.0f%% from the roof right now".format(it) }, e.inverterStatus).joinToString(" · ").ifEmpty { null }, onBack) {
+  PageFrame("Energy", listOfNotNull(ownShareText(s, e), e.inverterStatus).joinToString(" · ").ifEmpty { null }, onBack) {
     Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
       Column(Modifier.width(540.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.fillMaxWidth().height(190.dp).clip(PanelShape).background(C.card).border(1.dp, C.line, PanelShape)) {
@@ -341,6 +343,19 @@ fun EnergyPage(ha: HaUi, reduceMotion: Boolean, onBack: () -> Unit) {
 }
 
 /** Sources on the left, uses on the right, ribbons as wide as the power. */
+/**
+ * Share of the house load (wallbox included) not bought from the grid, from the live power values.
+ * The self_sufficiency sensor is only a fallback: many integrations update it rarely or per day.
+ */
+private fun ownShareText(s: SolarView, e: EnergyDetail): String? {
+  val house = s.houseKw
+  val grid = s.gridKw
+  if (house == null || grid == null || house < 0.05) return e.selfPct?.let { "Self-sufficiency %.0f%%".format(it) }
+  val pct = ((house - max(grid, 0.0)) / house * 100).coerceIn(0.0, 100.0)
+  val source = if ((s.batteryKw ?: 0.0) > 0.05) "from solar and battery" else "from the roof"
+  return "%.0f%% %s right now".format(pct, source)
+}
+
 @Composable
 private fun Flows(ha: HaUi, reduceMotion: Boolean) {
   val s = ha.solar

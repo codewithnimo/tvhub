@@ -351,7 +351,9 @@ private fun RoomLabel(r: RoomState, appliances: List<ApplianceView>) {
       r.openWindows.isNotEmpty() -> T(if (r.openWindows.size == 1) "Window open" else "${r.openWindows.size} open", 11.sp, if (r.heating) C.warn else C.house, FontWeight.Medium)
       appliances.isNotEmpty() -> T(applianceLine(appliances.first()), 11.sp, C.house, FontWeight.Medium)
       lit -> T("${r.lightsOn} on", 11.sp, WARM)
-      r.shutterClosedPct != null && r.shutterClosedPct > 0 -> T("Shutter ${r.shutterClosedPct}%", 11.sp, C.soft)
+      // Same wording as the room panel: how far open, as Home Assistant counts it (0 = closed).
+      r.shutterClosedPct != null && r.shutterClosedPct > 0 ->
+        T(if (r.shutterClosedPct >= 100) "Shutter closed" else "Open ${100 - r.shutterClosedPct}%", 11.sp, C.soft)
     }
   }
 }

@@ -32,7 +32,7 @@ energy:
   battery_status: sensor.home_battery_status
   battery_today_in: sensor.home_battery_charged_today
   battery_today_out: sensor.home_battery_discharged_today
-  self_sufficiency: sensor.self_sufficiency  # %
+  self_sufficiency: sensor.self_sufficiency  # %, only shown when house or grid power is missing
   inverter_status: sensor.inverter_status
   pv_strings:
     - { voltage: sensor.pv_1_voltage, current: sensor.pv_1_current }
