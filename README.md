@@ -18,6 +18,18 @@ It runs as an ordinary app on top of the stock system. Nothing is rooted, flashe
 
 Every part is optional: leave a section out of the config and it isn't drawn.
 
+## Screenshots
+
+Taken on a Fire TV at 1080p with live Home Assistant data. Room and car names are from a demo config, and cameras and bins are left out.
+
+![Home screen: the house with rooms, solar, home battery, car on the wallbox and the launcher row](docs/screenshots/home.png)
+
+| Energy | Car |
+|---|---|
+| ![Energy page with power flows and today's solar and use](docs/screenshots/energy.png) | ![Car page with battery, range, doors, climate and departure time](docs/screenshots/car.png) |
+
+![Room panel: select a room to switch its lights and shutters](docs/screenshots/room-panel.png)
+
 ## Requirements
 
 - Fire TV or Android TV with Android 9 (API 28) or newer. Developed on a Fire TV Omni QLED (Fire OS 7.7).
