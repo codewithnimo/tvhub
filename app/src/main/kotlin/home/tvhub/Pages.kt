@@ -132,8 +132,9 @@ private fun d1(v: Double?, unit: String = "") = v?.let { "%.1f".format(it) + uni
 fun RoomSheet(r: RoomState, onItem: (RoomItem) -> Unit, onCall: HaCall, modifier: Modifier) {
   val first = remember { FocusRequester() }
   Column(
+    // Opaque: at 97 % the weather row and launcher icons behind it showed through.
     modifier.fillMaxHeight().width(330.dp)
-      .background(C.bg.copy(alpha = 0.97f))
+      .background(C.bg)
       .border(1.dp, C.line)
       .padding(horizontal = 18.dp, vertical = 18.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),

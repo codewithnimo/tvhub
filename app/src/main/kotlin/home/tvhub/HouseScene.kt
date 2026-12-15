@@ -268,8 +268,8 @@ fun HouseScene(
 
       // Laundry: running washer and dryer.
       val laundry = ui.appliances.filter { it.key == "washing_machine" || it.key == "dryer" }
-      if (Cfg.c.hasLaundry) Column(Modifier.offset(u(564f), u(372f)).size(u(144f), u(30f))) {
-        for (a in laundry.take(1)) T(applianceLine(a), 11.sp, C.house, FontWeight.Medium)
+      if (Cfg.c.hasLaundry) Column(Modifier.offset(u(564f), u(371f)).size(u(144f), u(33f))) {
+        for (a in laundry.take(1)) ApplianceLabel(a)
         if (laundry.isEmpty()) T("Laundry", 11.sp, C.muted)
       }
 
@@ -321,7 +321,8 @@ private fun gridText(kw: Double?) = when {
   else -> "Grid 0.0 kW"
 }
 
-internal fun applianceLine(a: ApplianceView): String {
+/** Status and, while running, the time left: two lines, as "Dishwasher · 1 h 20 min" is too wide for most rooms. */
+internal fun applianceLines(a: ApplianceView): Pair<String, String?> {
   val name = when (a.key) {
     "washing_machine" -> "Washer"
     "dryer" -> "Dryer"
@@ -330,11 +331,18 @@ internal fun applianceLine(a: ApplianceView): String {
   }
   val left = a.finishAt?.let { ((it - System.currentTimeMillis()) / 60_000L).toInt() }
   return when (a.state) {
-    "finished" -> "$name done"
-    "pause" -> "$name paused"
-    "actionrequired" -> "$name: check"
-    else -> name + (left?.let { " · " + if (it <= 0) "< 1 min" else HaViews.durationText(it) } ?: "")
+    "finished" -> "$name done" to null
+    "pause" -> "$name paused" to null
+    "actionrequired" -> "$name: check" to null
+    else -> name to left?.let { (if (it <= 0) "< 1 min" else HaViews.durationText(it)) + " left" }
   }
+}
+
+@Composable
+private fun ApplianceLabel(a: ApplianceView) {
+  val (status, left) = applianceLines(a)
+  T(status, 11.sp, C.house, FontWeight.Medium)
+  left?.let { T(it, 11.sp, C.soft) }
 }
 
 @Composable
@@ -349,7 +357,7 @@ private fun RoomLabel(r: RoomState, appliances: List<ApplianceView>) {
     }
     when {
       r.openWindows.isNotEmpty() -> T(if (r.openWindows.size == 1) "Window open" else "${r.openWindows.size} open", 11.sp, if (r.heating) C.warn else C.house, FontWeight.Medium)
-      appliances.isNotEmpty() -> T(applianceLine(appliances.first()), 11.sp, C.house, FontWeight.Medium)
+      appliances.isNotEmpty() -> ApplianceLabel(appliances.first())
       lit -> T("${r.lightsOn} on", 11.sp, WARM)
       // Same wording as the room panel: how far open, as Home Assistant counts it (0 = closed).
       r.shutterClosedPct != null && r.shutterClosedPct > 0 ->
